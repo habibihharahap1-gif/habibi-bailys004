@@ -8,10 +8,10 @@
   "homepage": "https://habibi-store-market.vercel.app",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/habibi-codex/habibi-bailys.git"
+    "url": "git+https://github.com/habibihharahap1-gif/habibi-bailys004.git"
   },
   "bugs": {
-    "url": "https://github.com/habibi-codex/habibi-bailys/issues"
+    "url": "https://github.com/habibihharahap1-gif/habibi-bailys004/issues"
   },
   "main": "lib/index.js",
   "types": "lib/index.d.ts",
