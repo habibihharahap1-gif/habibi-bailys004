@@ -1,0 +1,28 @@
+node_modules/
+*.tgz
+.npm/
+.env
+.env.*
+
+# WhatsApp / Baileys session & auth state — never commit these
+auth_info_baileys/
+auth_info/
+session/
+sessions/
+baileys_auth_info/
+*.session
+creds.json
+
+# Logs & misc
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Build artifacts (lib/ is committed because package.json files[] needs it,
+# but if you decide to rebuild from src/ later, uncomment the next line)
+# dist/
