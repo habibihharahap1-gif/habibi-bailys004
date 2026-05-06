@@ -2,6 +2,11 @@
 
 Fork sudah siap dipublish. Tinggal **kamu** yang publish pakai akun npm + GitHub kamu sendiri.
 
+> **Cara cepat (recommended):** pakai GitHub Actions workflow yang sudah di-setup
+> di `.github/workflows/publish.yml`. Lihat section
+> [**Auto-publish via GitHub Actions**](#auto-publish-via-github-actions) di
+> bawah. Token npm disimpan di repo Secrets (aman) — bukan di-commit ke repo.
+
 ## ⚠️ Wajib lakukan dulu — keamanan
 
 Token npm & GitHub yang sebelumnya kamu kirim di chat sudah ke-expose di log sistem.
@@ -82,6 +87,51 @@ npm install
 ```
 
 Kode `import makeWASocket from 'baileys'` di bot kamu **tetap kerja tanpa diubah** karena pakai alias.
+
+## 🤖 Auto-publish via GitHub Actions
+
+Workflow di `.github/workflows/publish.yml` akan **auto-publish** setiap kali
+kamu push git tag `v*` (mis. `v1.0.0`, `v1.2.3-beta.1`).
+
+### Setup sekali (5 menit)
+
+1. **Generate npm token baru** (Granular Access Token):
+   - Buka https://www.npmjs.com/settings/<username>/tokens
+   - **Generate New Token** → **Granular Access Token**
+   - Permission: **"Read and write"** untuk packages owned by `<username>`
+   - Copy token (`npm_...`) — JANGAN paste di chat / commit ke repo.
+
+2. **Add token ke repo Secrets**:
+   - Buka https://github.com/habibihharahap1-gif/habibi-bailys004/settings/secrets/actions
+   - Klik **New repository secret**
+   - Name: **`NPM_TOKEN`**
+   - Secret: paste token tadi
+   - **Add secret**
+
+### Cara publish (tiap mau rilis versi baru)
+
+```bash
+# 1. Bump version di package.json (mis. 1.0.0 → 1.0.1)
+npm version patch    # atau: minor, major
+# command ini juga otomatis bikin git tag v1.0.1
+
+# 2. Push commit + tag
+git push origin init --tags
+
+# 3. Done. GitHub Actions akan auto-trigger & publish.
+#    Cek progress di:
+#    https://github.com/habibihharahap1-gif/habibi-bailys004/actions
+```
+
+Kalau publish gagal (mis. version udah ada), workflow akan exit error & kasih tahu di Actions log.
+
+### Manual publish (tanpa tag)
+
+Bisa juga trigger manual dari GitHub UI:
+- Buka tab **Actions** → workflow **"Publish to npm"** → **Run workflow**
+- Centang `dry_run` kalau cuma mau test (ga publish beneran).
+
+---
 
 ## 🔄 Maintain fork (sync upstream)
 
