@@ -1,0 +1,18 @@
+{
+  "name": "habibi-bot",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "WhatsApp Bot menggunakan @whiskeysockets/baileys (original)",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "@whiskeysockets/baileys": "^7.0.0-rc11",
+    "@hapi/boom": "^9.1.3",
+    "pino": "^9.6.0"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

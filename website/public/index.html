@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Habibi API Key Manager</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #0f0f23;
+      color: #e0e0e0;
+      min-height: 100vh;
+    }
+
+    /* ── Login Screen ──────────────────────────── */
+    #login-screen {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #0f0f23 0%, #1a1a3e 100%);
+    }
+
+    .login-card {
+      background: #1e1e3f;
+      border: 1px solid #2d2d5e;
+      border-radius: 16px;
+      padding: 40px;
+      width: 400px;
+      text-align: center;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+    }
+
+    .login-card h1 {
+      font-size: 28px;
+      color: #00d4aa;
+      margin-bottom: 8px;
+    }
+
+    .login-card p {
+      color: #888;
+      margin-bottom: 24px;
+    }
+
+    .login-card input {
+      width: 100%;
+      padding: 12px 16px;
+      border: 1px solid #2d2d5e;
+      border-radius: 8px;
+      background: #12122b;
+      color: #fff;
+      font-size: 16px;
+      margin-bottom: 16px;
+      outline: none;
+      transition: border-color 0.3s;
+    }
+
+    .login-card input:focus {
+      border-color: #00d4aa;
+    }
+
+    /* ── Buttons ────────────────────────────────── */
+    .btn {
+      padding: 12px 24px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .btn-primary {
+      background: #00d4aa;
+      color: #0f0f23;
+      width: 100%;
+    }
+
+    .btn-primary:hover { background: #00f0c0; }
+
+    .btn-danger {
+      background: #ff4757;
+      color: #fff;
+      padding: 6px 12px;
+      font-size: 12px;
+    }
+
+    .btn-danger:hover { background: #ff6b7a; }
+
+    .btn-warning {
+      background: #ffa502;
+      color: #0f0f23;
+      padding: 6px 12px;
+      font-size: 12px;
+    }
+
+    .btn-warning:hover { background: #ffb732; }
+
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 12px;
+    }
+
+    /* ── Dashboard ─────────────────────────────── */
+    #dashboard { display: none; }
+
+    .navbar {
+      background: #1e1e3f;
+      border-bottom: 1px solid #2d2d5e;
+      padding: 16px 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .navbar h1 {
+      font-size: 20px;
+      color: #00d4aa;
+    }
+
+    .navbar button {
+      background: #2d2d5e;
+      color: #e0e0e0;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    .navbar button:hover { background: #3d3d7e; }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 32px 24px;
+    }
+
+    /* ── Stats Cards ───────────────────────────── */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    .stat-card {
+      background: #1e1e3f;
+      border: 1px solid #2d2d5e;
+      border-radius: 12px;
+      padding: 24px;
+      text-align: center;
+    }
+
+    .stat-card .number {
+      font-size: 36px;
+      font-weight: 700;
+      color: #00d4aa;
+    }
+
+    .stat-card .label {
+      font-size: 13px;
+      color: #888;
+      margin-top: 4px;
+    }
+
+    /* ── Create Form ───────────────────────────── */
+    .create-section {
+      background: #1e1e3f;
+      border: 1px solid #2d2d5e;
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 32px;
+    }
+
+    .create-section h2 {
+      font-size: 18px;
+      color: #00d4aa;
+      margin-bottom: 16px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr auto;
+      gap: 12px;
+      align-items: end;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      color: #888;
+      margin-bottom: 6px;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #2d2d5e;
+      border-radius: 8px;
+      background: #12122b;
+      color: #fff;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .form-group input:focus {
+      border-color: #00d4aa;
+    }
+
+    /* ── Table ──────────────────────────────────── */
+    .table-section {
+      background: #1e1e3f;
+      border: 1px solid #2d2d5e;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .table-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid #2d2d5e;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .table-header h2 {
+      font-size: 18px;
+      color: #00d4aa;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th {
+      text-align: left;
+      padding: 12px 16px;
+      font-size: 12px;
+      color: #888;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      border-bottom: 1px solid #2d2d5e;
+      background: #16163a;
+    }
+
+    td {
+      padding: 14px 16px;
+      font-size: 13px;
+      border-bottom: 1px solid #1a1a40;
+    }
+
+    tr:hover { background: #22224a; }
+
+    .key-text {
+      font-family: 'Courier New', monospace;
+      font-size: 12px;
+      color: #00d4aa;
+      background: #12122b;
+      padding: 4px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+      display: inline-block;
+      max-width: 200px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .key-text:hover {
+      max-width: none;
+    }
+
+    .status-active {
+      color: #00d4aa;
+      background: rgba(0, 212, 170, 0.1);
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .status-inactive {
+      color: #ff4757;
+      background: rgba(255, 71, 87, 0.1);
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .actions { display: flex; gap: 6px; }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px;
+      color: #666;
+    }
+
+    /* ── Toast ──────────────────────────────────── */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #00d4aa;
+      color: #0f0f23;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 14px;
+      display: none;
+      z-index: 999;
+      box-shadow: 0 8px 30px rgba(0, 212, 170, 0.3);
+    }
+
+    .toast.error {
+      background: #ff4757;
+      color: #fff;
+    }
+
+    /* ── Responsive ─────────────────────────────── */
+    @media (max-width: 768px) {
+      .stats { grid-template-columns: 1fr; }
+      .form-row { grid-template-columns: 1fr; }
+      .navbar { padding: 12px 16px; }
+      .container { padding: 16px; }
+      table { font-size: 12px; }
+      th, td { padding: 8px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ══ LOGIN SCREEN ══════════════════════════ -->
+  <div id="login-screen">
+    <div class="login-card">
+      <h1>Habibi API Key</h1>
+      <p>Login untuk manage API keys bot kamu</p>
+      <input type="password" id="login-password" placeholder="Masukkan admin password..." onkeypress="if(event.key==='Enter')login()">
+      <button class="btn btn-primary" onclick="login()">Login</button>
+    </div>
+  </div>
+
+  <!-- ══ DASHBOARD ═════════════════════════════ -->
+  <div id="dashboard">
+    <nav class="navbar">
+      <h1>Habibi API Key Manager</h1>
+      <button onclick="logout()">Logout</button>
+    </nav>
+
+    <div class="container">
+      <!-- Stats -->
+      <div class="stats">
+        <div class="stat-card">
+          <div class="number" id="stat-total">0</div>
+          <div class="label">Total API Keys</div>
+        </div>
+        <div class="stat-card">
+          <div class="number" id="stat-active">0</div>
+          <div class="label">Active Keys</div>
+        </div>
+        <div class="stat-card">
+          <div class="number" id="stat-requests">0</div>
+          <div class="label">Total Requests</div>
+        </div>
+      </div>
+
+      <!-- Create New Key -->
+      <div class="create-section">
+        <h2>Buat API Key Baru</h2>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Nama / Label</label>
+            <input type="text" id="key-name" placeholder="Contoh: Bot Utama, Bot Testing...">
+          </div>
+          <div class="form-group">
+            <label>Max Requests</label>
+            <input type="number" id="key-max-requests" placeholder="1000" value="1000">
+          </div>
+          <div class="form-group">
+            <label>Expired (hari)</label>
+            <input type="number" id="key-expires" placeholder="30" value="30">
+          </div>
+          <button class="btn btn-primary" onclick="createKey()" style="height:42px;margin-top:18px;">Generate</button>
+        </div>
+      </div>
+
+      <!-- Keys Table -->
+      <div class="table-section">
+        <div class="table-header">
+          <h2>Daftar API Keys</h2>
+          <button class="btn btn-sm" style="background:#2d2d5e;color:#e0e0e0;" onclick="loadKeys()">Refresh</button>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Nama</th>
+              <th>API Key</th>
+              <th>Status</th>
+              <th>Requests</th>
+              <th>Expired</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="keys-table">
+            <tr>
+              <td colspan="6" class="empty-state">Belum ada API key. Buat yang baru!</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const API_URL = window.location.origin
+    let adminPassword = ''
+
+    // ── Login / Logout ────────────────────────────
+    function login() {
+      const pwd = document.getElementById('login-password').value
+      if (!pwd) return showToast('Masukkan password!', true)
+
+      adminPassword = pwd
+      // Test auth
+      fetch(`${API_URL}/api/stats?password=${encodeURIComponent(pwd)}`)
+        .then(r => r.json())
+        .then(data => {
+          if (data.error) {
+            showToast('Password salah!', true)
+            return
+          }
+          document.getElementById('login-screen').style.display = 'none'
+          document.getElementById('dashboard').style.display = 'block'
+          loadStats()
+          loadKeys()
+        })
+        .catch(() => showToast('Gagal konek ke server!', true))
+    }
+
+    function logout() {
+      adminPassword = ''
+      document.getElementById('login-screen').style.display = 'flex'
+      document.getElementById('dashboard').style.display = 'none'
+      document.getElementById('login-password').value = ''
+    }
+
+    // ── Load Stats ────────────────────────────────
+    function loadStats() {
+      fetch(`${API_URL}/api/stats?password=${encodeURIComponent(adminPassword)}`)
+        .then(r => r.json())
+        .then(data => {
+          if (!data.success) return
+          document.getElementById('stat-total').textContent = data.data.total_keys
+          document.getElementById('stat-active').textContent = data.data.active_keys
+          document.getElementById('stat-requests').textContent = data.data.total_requests
+        })
+    }
+
+    // ── Load Keys ─────────────────────────────────
+    function loadKeys() {
+      fetch(`${API_URL}/api/keys?password=${encodeURIComponent(adminPassword)}`)
+        .then(r => r.json())
+        .then(data => {
+          if (!data.success) return
+          const tbody = document.getElementById('keys-table')
+
+          if (data.data.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="6" class="empty-state">Belum ada API key. Buat yang baru!</td></tr>'
+            return
+          }
+
+          tbody.innerHTML = data.data.map(key => `
+            <tr>
+              <td><strong>${escapeHtml(key.name)}</strong></td>
+              <td>
+                <span class="key-text" onclick="copyKey('${key.key}')" title="Klik untuk copy">${key.key}</span>
+              </td>
+              <td>
+                <span class="status-${key.status}">${key.status}</span>
+              </td>
+              <td>${key.requests} / ${key.max_requests}</td>
+              <td>${key.expires_at ? new Date(key.expires_at).toLocaleDateString('id-ID') : 'Unlimited'}</td>
+              <td class="actions">
+                <button class="btn btn-warning" onclick="toggleKey(${key.id})">
+                  ${key.status === 'active' ? 'Nonaktifkan' : 'Aktifkan'}
+                </button>
+                <button class="btn btn-danger" onclick="deleteKey(${key.id})">Hapus</button>
+              </td>
+            </tr>
+          `).join('')
+
+          loadStats()
+        })
+    }
+
+    // ── Create Key ────────────────────────────────
+    function createKey() {
+      const name = document.getElementById('key-name').value
+      const maxReq = document.getElementById('key-max-requests').value
+      const expires = document.getElementById('key-expires').value
+
+      if (!name) return showToast('Nama wajib diisi!', true)
+
+      fetch(`${API_URL}/api/keys?password=${encodeURIComponent(adminPassword)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name,
+          max_requests: parseInt(maxReq) || 1000,
+          expires_days: parseInt(expires) || null,
+        }),
+      })
+        .then(r => r.json())
+        .then(data => {
+          if (data.success) {
+            showToast(`API Key berhasil dibuat: ${data.data.key}`)
+            document.getElementById('key-name').value = ''
+            loadKeys()
+          } else {
+            showToast(data.error || 'Gagal membuat key!', true)
+          }
+        })
+        .catch(() => showToast('Gagal konek ke server!', true))
+    }
+
+    // ── Toggle Key ────────────────────────────────
+    function toggleKey(id) {
+      fetch(`${API_URL}/api/keys/${id}/toggle?password=${encodeURIComponent(adminPassword)}`, {
+        method: 'PATCH',
+      })
+        .then(r => r.json())
+        .then(data => {
+          if (data.success) {
+            showToast(`Status diubah ke: ${data.status}`)
+            loadKeys()
+          }
+        })
+    }
+
+    // ── Delete Key ────────────────────────────────
+    function deleteKey(id) {
+      if (!confirm('Yakin mau hapus API key ini?')) return
+
+      fetch(`${API_URL}/api/keys/${id}?password=${encodeURIComponent(adminPassword)}`, {
+        method: 'DELETE',
+      })
+        .then(r => r.json())
+        .then(data => {
+          if (data.success) {
+            showToast('API key berhasil dihapus!')
+            loadKeys()
+          }
+        })
+    }
+
+    // ── Copy Key ──────────────────────────────────
+    function copyKey(key) {
+      navigator.clipboard.writeText(key).then(() => {
+        showToast('API Key berhasil dicopy!')
+      })
+    }
+
+    // ── Toast ─────────────────────────────────────
+    function showToast(msg, isError) {
+      const toast = document.getElementById('toast')
+      toast.textContent = msg
+      toast.className = isError ? 'toast error' : 'toast'
+      toast.style.display = 'block'
+      setTimeout(() => { toast.style.display = 'none' }, 3000)
+    }
+
+    // ── Escape HTML ───────────────────────────────
+    function escapeHtml(text) {
+      const div = document.createElement('div')
+      div.textContent = text
+      return div.innerHTML
+    }
+  </script>
+</body>
+</html>
