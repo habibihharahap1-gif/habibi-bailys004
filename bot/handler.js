@@ -2,6 +2,8 @@
 //  Habibi BOT — Command Handler
 // ═══════════════════════════════════════════
 
+import { downloadMediaMessage } from '@whiskeysockets/baileys'
+
 const startTime = Date.now()
 
 // ── Daftar command ────────────────────────────────────────────
@@ -148,7 +150,10 @@ async function cmdSticker(ctx) {
   }
 
   try {
-    const buffer = await sock.downloadMediaMessage(msg.message?.imageMessage ? msg : { message: quotedMsg })
+    const mediaMsg = msg.message?.imageMessage
+      ? msg
+      : { key: msg.key, message: quotedMsg }
+    const buffer = await downloadMediaMessage(mediaMsg, 'buffer', {})
     await sock.sendMessage(jid, {
       sticker: buffer,
       mimetype: 'image/webp',

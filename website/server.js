@@ -185,6 +185,6 @@ app.listen(PORT, () => {
   console.log('═══════════════════════════════════════')
   console.log('  Habibi API Key Server')
   console.log(`  Running on http://localhost:${PORT}`)
-  console.log(`  Admin Password: ${ADMIN_PASSWORD}`)
+  console.log(`  Admin Password: ${'*'.repeat(ADMIN_PASSWORD.length)}`)
   console.log('═══════════════════════════════════════')
 })
