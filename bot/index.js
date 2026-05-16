@@ -9,13 +9,14 @@ import makeWASocket, {
   fetchLatestBaileysVersion,
   makeCacheableSignalKeyStore,
 } from '@whiskeysockets/baileys'
-import { Boom } from '@hapi/boom'
 import pino from 'pino'
 import fs from 'fs'
 import config from './config.js'
 import { handleCommand } from './handler.js'
 
 const logger = pino({ level: config.logLevel })
+let reconnectAttempts = 0
+const MAX_RECONNECT_DELAY = 60000
 
 // ── Validasi API Key (opsional) ──────────────────────────────
 async function validateApiKey() {
@@ -46,10 +47,12 @@ async function validateApiKey() {
 }
 
 // ── Koneksi WhatsApp ─────────────────────────────────────────
-async function startBot() {
-  const isValid = await validateApiKey()
-  if (!isValid) {
-    process.exit(1)
+async function startBot(isReconnect = false) {
+  if (!isReconnect) {
+    const isValid = await validateApiKey()
+    if (!isValid) {
+      process.exit(1)
+    }
   }
 
   if (!fs.existsSync(config.sessionPath)) {
@@ -105,6 +108,7 @@ async function startBot() {
     }
 
     if (connection === 'open') {
+      reconnectAttempts = 0
       console.log('═══════════════════════════════════════')
       console.log(`  ${config.botName} TERHUBUNG!`)
       console.log('═══════════════════════════════════════')
@@ -120,8 +124,10 @@ async function startBot() {
       console.log(`[!] Koneksi terputus. Status: ${statusCode}`)
 
       if (shouldReconnect) {
-        console.log('[*] Reconnecting...')
-        startBot()
+        reconnectAttempts++
+        const delay = Math.min(3000 * Math.pow(2, reconnectAttempts - 1), MAX_RECONNECT_DELAY)
+        console.log(`[*] Reconnecting in ${delay / 1000}s... (attempt ${reconnectAttempts})`)
+        setTimeout(() => startBot(true), delay)
       } else {
         console.log('[✗] Logged out. Hapus folder session dan jalankan ulang.')
       }
