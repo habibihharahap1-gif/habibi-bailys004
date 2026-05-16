@@ -473,6 +473,7 @@
 
           if (data.data.length === 0) {
             tbody.innerHTML = '<tr><td colspan="6" class="empty-state">Belum ada API key. Buat yang baru!</td></tr>'
+            loadStats()
             return
           }
 
