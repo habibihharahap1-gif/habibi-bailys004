@@ -26,3 +26,7 @@ Thumbs.db
 # Build artifacts (lib/ is committed because package.json files[] needs it,
 # but if you decide to rebuild from src/ later, uncomment the next line)
 # dist/
+
+# Website database
+website/database.db
+website/database.db-journal
